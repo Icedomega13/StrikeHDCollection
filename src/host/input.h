@@ -15,6 +15,9 @@ typedef enum {
     ACT_SAVE_STATE, ACT_LOAD_STATE, ACT_FULLSCREEN, ACT_FAST_FORWARD, ACT_PAUSE, ACT_MENU,
     ACT_MM_NEXT, ACT_MM_PREV, ACT_REWIND,
     ACT_STRAFE, ACT_MM_TOGGLE,
+    /* the weapons by name (all three games: guns = C, Hydra = B, Hellfire =
+     * a short tap of A, which never strafes), and strafing one way */
+    ACT_GUNS, ACT_HYDRA, ACT_HELLFIRE, ACT_STRAFE_LEFT, ACT_STRAFE_RIGHT,
     ACT_COUNT
 } action;
 
@@ -48,8 +51,14 @@ int  input_held(action a);
 void input_test_key(int scancode, int down);   /* tests: hold a key (--key T:+Name) */
 /* Returns 1 once per press of a host action (save state, fullscreen, ...). */
 int  input_pressed(action a);
-void input_modern(bindings *b);    /* the Modern gamepad layout (keyboard kept) */
-extern int input_rstick_strafe;   /* right stick left/right strafes (Desert Strike); main.c sets it from the settings */
+/* Gamepad layouts (keyboard bindings kept): the default (triggers and
+ * bumpers fire, right stick strafes) and Classic (Genesis A B C on the face
+ * buttons). input_defaults() is the default layout plus the keyboard. */
+void input_layout_default(bindings *b);
+void input_layout_classic(bindings *b);
+/* 1 once if input_load moved an older controls.ini to the default gamepad
+ * layout (the host says so). */
+int input_layout_migrated(void);
 void input_clear_pressed(void);
 
 /* Rebinding. Start a capture for a keyboard key (pad = 0) or a gamepad

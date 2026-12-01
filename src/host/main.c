@@ -138,6 +138,7 @@ static int running = 1, user_paused, focused = 1;
 static char osd[128];
 static uint64_t osd_until;
 
+static int layout_note;                 /* say once in the game that the gamepad layout changed */
 static void say(const char *msg)
 {
     SDL_strlcpy(osd, msg, sizeof osd);
@@ -2124,7 +2125,11 @@ static void scene_frame(void)
             if (hi != 0 && hi != 0x7F) SDL_Log("spr %d x %04X frame %llu", k, x, (unsigned long long)g_frame);
         }
     }
-    input_rstick_strafe = g_set.rstick_strafe && game;   /* all three strafe with A held (Urban: its strafe button, A by default) */
+    if (layout_note && game && !att_on) {           /* controls.ini moved to the 1.1 gamepad layout */
+        layout_note = 0;
+        say("New controller layout: RT guns, LT Hydra, RB Hellfire, right stick strafes (Controls has Classic)");
+        osd_until = SDL_GetTicksNS() + 7000000000ull;    /* long enough to read */
+    }
     { int k = extracting || att_on ? 2 : 2 + g_set.strafe_speed;      /* Strafe Speed setting: x1, x1.5, x2 */
       g_strafe_speed = 0xC00 * k / 2; g_strafe_mul = 0x80 * k / 2; }
     if (SDL_getenv("DS_VEL_LOG") && g_frame % 10 == 0) { uint32_t pl = R32(0xFF251C) & 0xFFFFFF, ps = pl ? R32(pl + 0x28) & 0xFFFFFF : 0; if (ps >= 0xFF0000) SDL_Log("vel %d %d pad %02X frame %llu ss %X f1088 %X", (int)R32(ps + 0x18), (int)R32(ps + 0x1C), g_ram[0x1C79], (unsigned long long)g_frame, (unsigned)g_strafe_speed, (unsigned)R32(0xFF1088)); }
@@ -3886,6 +3891,7 @@ int main(int argc, char **argv)
     set_difficulty(g_set.difficulty);
     if (g_set.minimap_size <= 2) { static const int was[3] = { 24, 32, 42 }; g_set.minimap_size = was[g_set.minimap_size]; }   /* old Small/Medium/Large */
     if (!input_load(controls_path)) input_save(controls_path);
+    else if (input_layout_migrated()) { input_save(controls_path); layout_note = 1; }
     SDL_snprintf(stats_path, sizeof stats_path, "%sstats.ini", pref);
     stats_load(stats_path);
     rw_init(cpu_state_size(), 48u << 20);

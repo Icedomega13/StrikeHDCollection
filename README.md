@@ -45,23 +45,27 @@ The Windows installer and a portable zip are on the [Releases](https://github.co
 1. Run the installer, or `StrikeCollectionHD.exe`. Point it at your ROMs; they are copied to `%APPDATA%\DesertStrikeHD\DesertStrikeHD\roms\`.
 2. Pick a game. **Settings** on the game picker, or **Esc / Back** in game, opens the menu.
 
-| Genesis | Keyboard | Gamepad |
+Gamepad (the default layout, the same in all three games):
+
+| | Gamepad | Keyboard |
 |---|---|---|
-| D-pad | Arrows / WASD | D-pad / left stick |
-| A / B / C | J K L or Z X C | West / South / East |
-| Start | Enter | Start |
+| Fly / turn | Left stick | Arrows / WASD |
+| Strafe left / right | Right stick | Left Shift + left / right |
+| Guns | Right trigger (hold) | L or C (Genesis C) |
+| Hydra | Left trigger | K or X (Genesis B) |
+| Hellfire | Right bumper or A | J or Z, tapped (Genesis A) |
+| Fast forward (hold) | B | Tab |
+| Rewind (hold) | X | Backspace |
+| Minimap on / off | Y or D-pad down (or hold Back) | M |
+| Step through the objectives | LB / D-pad left, D-pad right | Q / E |
+| Game pause and map | Start | Enter |
+| Menu | Back / View | Esc |
+| Quick save / load | | F5 / F7 |
+| Fullscreen | | F11 or Alt+Enter |
 
-Host keys:
-- **F5 / F7:** quick save / load.
-- **F11** or **Alt+Enter:** fullscreen.
-- **Tab** or **right trigger:** fast forward.
-- **Q / E** or **LB / RB:** step through the objectives on the minimap.
-- **Backspace** or **left trigger** (hold): rewind.
-- **Left Shift** or **Y** (hold): strafe, the hold-A sidestep (all three games), without firing a Hellfire. Press A while strafing to fire a Hellfire and keep strafing. The right stick strafes too (left or right). **Strafe Speed** (Settings > System) can make the sidestep 1.5x or 2x faster.
-- **M**, or hold **Esc / Back**: show or hide the minimap.
-- **Esc** or **Back:** pause menu.
+You can strafe and fire everything at once: guns, Hydras and Hellfires all fire while the right stick strafes (a Hellfire is a short tap of the Genesis A button, which the game also uses to strafe, so the strafe carries on). **Strafe Speed** (Settings > System) makes the sidestep 1.5x or 2x faster.
 
-Everything can be rebound under **Controls**. **Modern Layout** there sets up the pad twin-stick style: the left stick flies, RT fires the chain gun, RB the Hydras, LT a Hellfire (hold LT to strafe), the right stick strafes, LB rewinds, and the D-pad steps through the objectives (left / right), fast-forwards (up) and shows or hides the minimap (down). **Classic Layout** puts the defaults back.
+**Everything can be rebound** under **Controls**: two keys and two gamepad inputs per action (buttons, triggers or stick directions), with the weapons by name (Fire Guns, Fire Hydra, Fire Hellfire, Strafe Left / Right) as well as the raw Genesis A, B and C. **Classic Gamepad Layout** there puts back the layout from before 1.1 (Genesis A B C on the face buttons, Y strafes, RT fast-forward, LT rewind). Bindings are kept in `controls.ini` in the settings folder.
 
 **Amiga edition:** Settings → Audio → **Add Amiga Disks**, and choose your Amiga *Desert Strike* `.adf` files (they are copied to `%APPDATA%\DesertStrikeHD\DesertStrikeHD\amiga\`). Nothing from the Amiga version is included. See `docs/13-amiga-ultimate.md`.
 

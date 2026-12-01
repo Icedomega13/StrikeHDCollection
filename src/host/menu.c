@@ -102,7 +102,6 @@ static item tab_system[] = {
     { IT_CHOICE, "Threat Markers", "Red arrows at the edge of the picture point to enemy guns and missiles just off screen. Recruit and Remastered only: Original shows only what the Genesis showed.", &g_set.threat_markers, OFF_ON, 2 },
     { IT_CHOICE, "Low Armor Warning", "Below a quarter of your armour the armour bar pulses red (shown even with the status HUD off), and with Amiga Extras on the Amiga's computer voice says \"Warning\".", &g_set.armor_warning, OFF_ON, 2 },
     { IT_CHOICE, "Strafe Speed", "How fast the helicopter sidesteps while strafing (A held, or the strafe button), in all three games. Original is the Genesis speed.", &g_set.strafe_speed, STRAFE, 3 },
-    { IT_CHOICE, "Right Stick Strafe", "Push the right stick left or right to strafe that way (twin-stick style), in all three games. Off frees the right stick for your own bindings.", &g_set.rstick_strafe, OFF_ON, 2 },
     { IT_CHOICE, "Game Speed", "Smooth gives the game a faster CPU so busy scenes never slow down. Original matches the console.", &g_set.authentic_speed, SPEED, 2 },
     { IT_SLIDER, "Fast-Forward Speed", "Hold Tab or the right trigger to fast-forward.", &g_set.ff_speed, 0, 0, 2, 8, 1, "x" },
     { IT_CHOICE, "Rewind", "Hold the left trigger (Backspace) to rewind the last half minute or so.", &g_set.rewind, OFF_ON, 2 },
@@ -256,11 +255,22 @@ static void adjust(item *it, int d)
 
 /* ---------------- controls rebinding ---------------- */
 static const char *act_label[ACT_COUNT] = {
-    "Up", "Down", "Left", "Right", "A Button", "B Button", "C Button", "Start",
+    "Fly Forward / Up", "Fly Back / Down", "Turn Left", "Turn Right",
+    "Genesis A (strafe hold)", "Genesis B (Hydra)", "Genesis C (guns)", "Start (pause, map)",
     "Save State (quick)", "Load State (quick)", "Fullscreen", "Fast Forward (hold)", "Pause", "Open This Menu",
     "Next Objective (minimap)", "Previous Objective (minimap)", "Rewind (hold)",
     "Strafe (hold)", "Show/Hide Minimap",
+    "Fire Guns", "Fire Hydra", "Fire Hellfire", "Strafe Left", "Strafe Right",
 };
+/* The rows in the order shown: the fight first, then the game's own buttons,
+ * then the host's. */
+static const int ctl_order[ACT_COUNT] = {
+    ACT_GUNS, ACT_HYDRA, ACT_HELLFIRE, ACT_STRAFE_LEFT, ACT_STRAFE_RIGHT, ACT_STRAFE,
+    ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_START, ACT_A, ACT_B, ACT_C,
+    ACT_FAST_FORWARD, ACT_REWIND, ACT_MM_TOGGLE, ACT_MM_NEXT, ACT_MM_PREV, ACT_MENU, ACT_PAUSE,
+    ACT_SAVE_STATE, ACT_LOAD_STATE, ACT_FULLSCREEN,
+};
+#define CTL_SPLIT 14                      /* the line under the Genesis buttons */
 
 static void bind_set(int a, int col, int code, int clear)
 {
@@ -319,11 +329,11 @@ static void activate_sub(void)
     } else if (main_focus == M_CONTROLS) {
         if (ctl_row == ACT_COUNT) {
             if (ctl_col >= 2) {
-                input_modern(&g_bind);
-                set_note("Modern layout: left stick flies, RT gun, RB Hydras, LT Hellfire, right stick strafes, LB rewind.");
+                input_layout_classic(&g_bind);
+                set_note("Classic gamepad layout: Genesis A B C on the face buttons, Y strafes, RT fast-forward, LT rewind.");
             } else {
-                input_defaults(&g_bind);
-                set_note("Classic layout: the defaults, Genesis A B C on the face buttons.");
+                input_layout_default(&g_bind);
+                set_note("Default gamepad layout: RT guns, LT Hydra, RB / A Hellfire, right stick strafes, B fast-forward, X rewind.");
             }
             if (H->save_controls) H->save_controls();
         } else {
@@ -422,8 +432,8 @@ void menu_update(void)
         int r = input_capture_poll(&code);
         if (r) {
             capturing = 0;
-            if (r == 1) bind_set(ctl_row, ctl_col, code, 0);
-            else if (r == 2) bind_set(ctl_row, ctl_col, 0, 1);
+            if (r == 1) bind_set(ctl_order[ctl_row], ctl_col, code, 0);
+            else if (r == 2) bind_set(ctl_order[ctl_row], ctl_col, 0, 1);
             held_dir = dir_now();                /* don't auto-move from a held stick */
             held_since = SDL_GetTicksNS();
         }
@@ -724,20 +734,20 @@ static void draw_controls(void)
         if (r == ACT_COUNT) {
             int f0 = pane == 1 && ctl_row == r && ctl_col < 2, f1 = pane == 1 && ctl_row == r && ctl_col >= 2;
             ui_rect(c0 - 10, ry + 2, 300, 26, f0 ? C_SEL : C_PANEL2);
-            ui_text(UI_SMALL, c0, ry + 5, f0 ? C_ACCENT : C_TEXT, "Classic Layout (defaults)");
+            ui_text(UI_SMALL, c0, ry + 5, f0 ? C_ACCENT : C_TEXT, "Default Gamepad Layout");
             add_hit(c0 - 10, ry + 2, 300, 26, 1, 4 * ACT_COUNT, 0);
             ui_rect(c0 + 310, ry + 2, 300, 26, f1 ? C_SEL : C_PANEL2);
-            ui_text(UI_SMALL, c0 + 320, ry + 5, f1 ? C_ACCENT : C_TEXT, "Modern Layout (triggers fire)");
+            ui_text(UI_SMALL, c0 + 320, ry + 5, f1 ? C_ACCENT : C_TEXT, "Classic Gamepad Layout (A B C)");
             add_hit(c0 + 310, ry + 2, 300, 26, 1, 4 * ACT_COUNT + 2, 0);
             continue;
         }
-        if (r == ACT_PAD_COUNT) ui_rect(x + 14, ry - 2, w - 28, 1, C_EDGE_D);
-        ui_text(UI_SMALL, c0, ry + 5, C_TEXT, act_label[r]);
+        if (r == CTL_SPLIT) ui_rect(x + 14, ry - 2, w - 28, 1, C_EDGE_D);
+        ui_text(UI_SMALL, c0, ry + 5, C_TEXT, act_label[ctl_order[r]]);
         for (int c = 0; c < 4; c++) {
             float bx = cx0 + c * cw + 4;
             int f = pane == 1 && ctl_row == r && ctl_col == c;
             char b[48];
-            bind_text(r, c, b, sizeof b);
+            bind_text(ctl_order[r], c, b, sizeof b);
             ui_rect(bx, ry + 2, cw - 8, 26, f ? C_SEL : C_PANEL2);
             if (f) ui_frame(bx, ry + 2, cw - 8, 26, 2, C_ACCENT);
             if (f && capturing) SDL_strlcpy(b, "...", sizeof b);
