@@ -132,6 +132,35 @@ cmake --build build --config Release
 - **Cross-compiling for Windows from Linux:** add `-DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake -DMINGW_ROOT=<llvm-mingw>`.
 - **Installer:** install Inno Setup 6, put the built programs in `dist\`, then run `installer\build_installer.bat`.
 
+### macOS (Apple Silicon)
+
+Tested on Apple Silicon with macOS 27. No source changes are needed, and sound and gamepad work. Intel Macs have not been tried.
+
+Install Apple's command line tools (`xcode-select --install`) and, with [Homebrew](https://brew.sh), the dependencies:
+
+```sh
+brew install cmake sdl3 python
+```
+
+Place your own ROM dumps in `rom/` as `desert_strike.bin`, `jungle_strike.bin` and `urban_strike.bin`. Then, from the repository root:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install capstone pillow
+
+for game in desert jungle urban; do
+  python tools/trace.py --game $game
+  python tools/recomp.py --game $game
+done
+
+cmake -S . -B build -DDS_SYSTEM_SDL=ON -DDS_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/StrikeCollectionHD
+```
+
+The linker may warn about "reducing alignment of section __DATA,__common"; the build still succeeds. The program links against Homebrew's SDL3, so keep `sdl3` installed. Settings, saves and copied ROMs are in `~/Library/Application Support/DesertStrikeHD/DesertStrikeHD/`.
+
 ## Testing
 ```
 tools/lockstep_suite.sh build      # every game and scenario, recompiled vs Musashi, frame by frame
